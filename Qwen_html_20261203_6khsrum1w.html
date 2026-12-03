@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Маршрут на Присягу: Ижевск → Омск</title>
+
+  <!-- ============ БИБЛИОТЕКИ (CDN) ============ -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg:        #020617;
+      --panel:     #0b1220;
+      --card:      #0f172a;
+      --card-2:    #111c33;
+      --border:    #1e293b;
+      --text:      #e2e8f0;
+      --muted:     #94a3b8;
+      --accent:    #38bdf8;
+      --green:     #4ade80;
+      --amber:     #fbbf24;
+      --red:       #f87171;
+      --violet:    #a78bfa;
+      --radius:    16px;
+      --sidebar-w: 34%;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* ============ САЙДБАР ============ */
+    aside {
+      width: var(--sidebar-w);
+      min-width: 340px;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 24px 20px 40px;
+    }
+
+    aside::-webkit-scrollbar { width: 8px; }
+    aside::-webkit-scrollbar-track { background: transparent; }
+    aside::-webkit-scrollbar-thumb { background: var(--border); border-radius: 8px; }
+
+    .side-head h1 { font-size: 20px; font-weight: 800; letter-spacing: .2px; }
+    .side-head .sub { margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px; }
+    .chip {
+      font-size: 12px; font-weight: 600; padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, .08);
+      border: 1px solid rgba(56, 189, 248, .25);
+      color: var(--accent); white-space: nowrap;
+    }
+
+    /* --- Секция вариантов жилья --- */
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 22px 0 12px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .hotel-cards { display: flex; flex-direction: column; gap: 10px; }
+
+    .hotel-card {
+      display: flex;
+      gap: 12px;
+      padding: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--hotel-color, var(--accent));
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all .18s ease;
+    }
+    .hotel-card:hover {
+      background: var(--card-2);
+      transform: translateX(4px);
+      border-left-width: 5px;
+    }
+    .hotel-card.active {
+      background: rgba(56, 189, 248, .08);
+      border-color: var(--hotel-color, var(--accent));
+      box-shadow: 0 0 0 1px var(--hotel-color, var(--accent));
+    }
+
+    .hotel-icon {
+      flex: 0 0 auto;
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      background: color-mix(in srgb, var(--hotel-color, var(--accent)) 14%, transparent);
+    }
+    .hotel-body { flex: 1; min-width: 0; }
+    .hotel-name { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+    .hotel-addr { font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+    .hotel-meta {
+      display: flex; gap: 6px; flex-wrap: wrap;
+      font-size: 11px;
+    }
+    .hotel-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--hotel-color, var(--accent)) 12%, transparent);
+      color: var(--hotel-color, var(--accent));
+      font-weight: 700;
+    }
+    .hotel-tag.price {
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+    }
+
+    /* --- Таймлайн --- */
+    .timeline { position: relative; padding-left: 18px; }
+    .timeline::before {
+      content: '';
+      position: absolute; left: 0; top: 8px; bottom: 8px;
+      width: 2px; border-radius: 2px;
+      background: linear-gradient(180deg, var(--accent), var(--green), var(--red));
+      opacity: .45;
+    }
+
+    .day-label {
+      margin: 18px 0 10px 8px;
+      font-size: 11px; font-weight: 800;
+      letter-spacing: 1.6px; text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .tl-card {
+      position: relative;
+      display: flex; gap: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+    .tl-card:hover {
+      background: var(--card-2);
+      border-color: rgba(56, 189, 248, .45);
+      transform: translateX(6px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+    }
+    .tl-card.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, .08);
+      box-shadow: 0 0 0 1px var(--accent), 0 8px 24px rgba(0, 0, 0, .4);
+    }
+    .tl-card::before {
+      content: '';
+      position: absolute; left: -23px; top: 22px;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--node, var(--accent));
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, .08);
+    }
+
+    .tl-icon {
+      flex: 0 0 auto;
+      width: 42px; height: 42px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      background: color-mix(in srgb, var(--node, var(--accent)) 14%, transparent);
+      border: 1px solid color-mix(in srgb, var(--node, var(--accent)) 45%, transparent);
+    }
+    .tl-body { min-width: 0; }
+    .tl-meta { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 12px; }
+    .tl-date { color: var(--muted); font-weight: 600; }
+    .tl-time {
+      font-weight: 800;
+      color: var(--node, var(--accent));
+      background: color-mix(in srgb, var(--node, var(--accent)) 12%, transparent);
+      padding: 2px 8px; border-radius: 999px;
+    }
+    .tl-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .tl-card p  { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+    /* Бейдж "Такси" внутри карточки */
+    .taxi-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(251, 191, 36, .12);
+      border: 1px solid rgba(251, 191, 36, .35);
+      color: var(--amber);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .side-foot {
+      margin-top: 24px;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.6;
+      border-top: 1px dashed var(--border);
+      padding-top: 14px;
+    }
+
+    /* ============ КАРТА ============ */
+    main { flex: 1; position: relative; height: 100vh; }
+    #map { height: 100%; width: 100%; background: var(--bg); }
+
+    .map-header {
+      position: absolute;
+      top: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 1000; text-align: center;
+      padding: 12px 26px; border-radius: 18px;
+      background: rgba(2, 6, 23, .78);
+      border: 1px solid rgba(56, 189, 248, .3);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
+      pointer-events: none;
+      max-width: 90%;
+    }
+    .map-header h2 { font-size: 17px; font-weight: 800; letter-spacing: .2px; white-space: nowrap; }
+    .map-header h2 span { color: var(--accent); }
+    .map-header .sub { margin-top: 3px; font-size: 11.5px; color: var(--muted); }
+
+    .map-reset {
+      position: absolute; right: 16px; bottom: 34px;
+      z-index: 1000;
+      border: 1px solid rgba(56, 189, 248, .35);
+      background: rgba(2, 6, 23, .8);
+      color: var(--text);
+      font: 600 12.5px 'Inter', sans-serif;
+      padding: 10px 14px; border-radius: 12px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background .15s ease, transform .15s ease;
+    }
+    .map-reset:hover { background: rgba(56, 189, 248, .18); transform: translateY(-2px); }
+
+    /* ============ ЛЕГЕНДА ЦЕН (правый верхний угол) ============ */
+    .legend {
+      position: absolute;
+      top: 100px; right: 16px;
+      z-index: 1000;
+      background: rgba(2, 6, 23, .88);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+      min-width: 220px;
+      font-size: 12px;
+    }
+    .legend-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 0;
+      border-bottom: 1px dashed rgba(255,255,255,.05);
+    }
+    .legend-row:last-child { border-bottom: none; }
+    .legend-dot {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,.85);
+      flex: 0 0 auto;
+    }
+    .legend-label { flex: 1; color: var(--text); font-weight: 600; }
+    .legend-price {
+      color: var(--muted);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .legend-note {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ============ МАРКЕРЫ ============ */
+    .custom-marker { background: transparent; border: none; }
+
+    .marker-pin {
+      width: 42px; height: 42px;
+      border-radius: 50% 50% 50% 0;
+      background: var(--pin, var(--accent));
+      transform: rotate(-45deg);
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid rgba(255, 255, 255, .85);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, .5);
+      transition: box-shadow .2s ease;
+    }
+    .marker-pin span {
+      transform: rotate(45deg);
+      font-size: 18px; line-height: 1;
+    }
+    .marker-pin.pulse { animation: pulse 1.6s ease-out infinite; }
+
+    @keyframes pulse {
+      0%   { box-shadow: 0 0 0 0 rgba(56, 189, 248, .55), 0 6px 16px rgba(0,0,0,.5); }
+      100% { box-shadow: 0 0 0 22px rgba(56, 189, 248, 0), 0 6px 16px rgba(0,0,0,.5); }
+    }
+
+    /* ============ АНИМАЦИЯ МАРШРУТА ============ */
+    .animated-route { animation: dashmove 14s linear infinite; }
+    @keyframes dashmove { to { stroke-dashoffset: -260; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animated-route, .marker-pin.pulse { animation: none; }
+    }
+
+    /* ============ ПОПАПЫ ============ */
+    .leaflet-popup-content-wrapper {
+      background: #0b1220;
+      color: var(--text);
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, .3);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .6);
+    }
+    .leaflet-popup-tip { background: #0b1220; border: 1px solid rgba(56,189,248,.2); }
+    .leaflet-popup-content { margin: 14px 16px; font-family: 'Inter', sans-serif; }
+    .leaflet-container a.leaflet-popup-close-button { color: var(--muted); }
+
+    .popup-badge {
+      display: inline-block;
+      font-size: 11px; font-weight: 800;
+      color: var(--accent);
+      background: rgba(56, 189, 248, .12);
+      border: 1px solid rgba(56, 189, 248, .3);
+      padding: 3px 9px; border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .popup h4 { font-size: 14px; font-weight: 700; margin-bottom: 5px; }
+    .popup p  { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .popup .price-line {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .leaflet-control-attribution {
+      background: rgba(2, 6, 23, .7) !important;
+      color: #64748b !important;
+      font-size: 10px !important;
+    }
+    .leaflet-control-attribution a { color: #94a3b8 !important; }
+    .leaflet-bar a {
+      background: #0b1220 !important;
+      color: var(--text) !important;
+      border-color: var(--border) !important;
+    }
+    .leaflet-bar a:hover { background: var(--card-2) !important; }
+
+    @media (max-width: 900px) {
+      body { flex-direction: column-reverse; }
+      main  { height: 52vh; flex: none; width: 100%; }
+      aside { width: 100%; min-width: 0; height: 48vh; }
+      .map-header h2 { font-size: 14px; white-space: normal; }
+      .legend { top: 90px; right: 8px; min-width: 180px; font-size: 11px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ================= САЙДБАР ================= -->
+  <aside>
+    <div class="side-head">
+      <h1>🪖 Таймлайн поездки</h1>
+      <p class="sub">Поездка на присягу брата — 242-й учебный центр ВДВ, пос. Светлый под Омском.</p>
+    </div>
+
+    <div class="chips">
+      <span class="chip">👥 3 человека</span>
+      <span class="chip">📅 17–20 декабря</span>
+      <span class="chip">🚂 Туда: 082И</span>
+      <span class="chip">🚂 Обратно: 081И</span>
+    </div>
+
+    <!-- СЕКЦИЯ: Варианты проживания -->
+    <div class="section-title">🏠 Варианты проживания</div>
+    <div class="hotel-cards" id="hotelCards"></div>
+
+    <!-- СЕКЦИЯ: Таймлайн -->
+    <div class="section-title">📅 Маршрут по дням</div>
+    <div class="timeline" id="timeline"></div>
+
+    <div class="side-foot">
+      💡 Кликните по карточке — карта плавно перелетит к нужной точке.
+      Радиусы вокруг квартир показывают зону покрытия (~400 м).
+      До в/ч 64712 в пос. Светлый добираемся <b>на такси</b>.
+    </div>
+  </aside>
+
+  <!-- ================= КАРТА ================= -->
+  <main>
+    <header class="map-header">
+      <h2>Маршрут на Присягу: <span>Ижевск → Омск</span></h2>
+      <div class="sub">17–20 декабря · до в/ч 64712 — на такси 🚕</div>
+    </header>
+
+    <div id="map"></div>
+
+    <!-- ЛЕГЕНДА ЦЕН -->
+    <div class="legend">
+      <div class="legend-title">💰 Варианты жилья / сутки</div>
+      <div id="legendRows"></div>
+      <div class="legend-note">
+        ⭕ Круги на карте — радиус ~400 м вокруг каждой квартиры.<br>
+        🚕 До в/ч 64712 (пос. Светлый) — только такси (~35 мин, 700–1100 ₽).
+      </div>
+    </div>
+
+    <button class="map-reset" id="resetBtn" title="Показать весь маршрут">🗺️ Весь маршрут</button>
+  </main>
+
+  <script>
+    /* ============================================================
+       1. КООРДИНАТЫ ТОЧЕК МАРШРУТА
+       ============================================================ */
+    const POINTS = [
+      {
+        id: 'start',
+        day: '17 декабря', time: 'рано утром',
+        title: 'Выезд из Ижевска',
+        description: 'Старт группы из 3 человек. Переезд до ж/д станции Агрыз (такси/автобус/электричка).',
+        icon: '🚩', color: '#38bdf8', zoom: 12,
+        coords: [56.8527, 53.2115]
+      },
+      {
+        id: 'agryz',
+        day: '17 декабря', time: '09:52',
+        title: 'Посадка на поезд 082И',
+        description: 'Ж/д станция Агрыз. Отправление поезда 082И в 09:52. В пути ~24 часа.',
+        icon: '🚂', color: '#fbbf24', zoom: 13,
+        coords: [56.5240, 52.9950]
+      },
+      {
+        id: 'omsk-arrival',
+        day: '18 декабря', time: '10:06',
+        title: 'Прибытие в Омск',
+        description: 'Ж/Д Вокзал Омск-Пассажирский. Прибытие поезда 082И в 10:06. Такси до выбранной квартиры.',
+        icon: '🚉', color: '#4ade80', zoom: 14,
+        coords: [54.9908, 73.3565]
+      },
+      {
+        id: 'svetly',
+        day: '19 декабря', time: 'утро',
+        title: 'ПРИСЯГА · в/ч 64712',
+        description: 'Ранний выезд на такси из квартиры в пос. Светлый. Присяга в 242-м учебном центре ВДВ.',
+        icon: '🪖', color: '#4ade80', zoom: 14,
+        coords: [54.8600, 73.2900],
+        taxi: true   // пометка "добираемся на такси"
+      },
+      {
+        id: 'omsk-departure',
+        day: '20 декабря', time: '14:38',
+        title: 'Отправление домой',
+        description: 'Прощание с братом. Такси на ж/д вокзал. Посадка на поезд 081И в 14:38.',
+        icon: '🏁', color: '#f87171', zoom: 14,
+        coords: [54.9926, 73.3520]
+      }
+    ];
+
+    /* ============================================================
+       2. ВАРИАНТЫ ПРОЖИВАНИЯ (3 квартиры с радиусами и ценами)
+       ------------------------------------------------------------
+       Координаты приблизительные — уточните по карте.
+       radius — радиус круга в метрах (показывает "зону").
+       pricePerNight — цена за сутки.
+       ============================================================ */
+    const HOTELS = [
+      {
+        id: 'hotel-zaozernaya',
+        name: 'Заозёрная, 4',
+        address: 'Левый берег · 2 этаж · бесконтактный заезд',
+        icon: '🏠',
+        color: '#4ade80',           // зелёный — бюджетный
+        pricePerNight: 3990,
+        priceLabel: '3 990 ₽/сутки',
+        rating: '4.8 · 218 отзывов',
+        radius: 400,
+        coords: [54.9590, 73.3150]  // ← ул. Заозёрная, 4
+      },
+      {
+        id: 'hotel-krasniy-put',
+        name: 'Красный Путь, 82А',
+        address: 'Центр · 78 м² · камин · 2 спальни',
+        icon: '🏡',
+        color: '#38bdf8',           // синий — средний
+        pricePerNight: 6100,
+        priceLabel: '6 100 ₽/сутки',
+        rating: '4.9 · 328 отзывов',
+        radius: 400,
+        coords: [54.9780, 73.3780]  // ← ул. Красный Путь, 82А
+      },
+      {
+        id: 'hotel-chapaeva',
+        name: 'Чапаева, 83',
+        address: 'Центр · евроремонт · парковка',
+        icon: '🏨',
+        color: '#a78bfa',           // фиолетовый — премиум
+        pricePerNight: 6500,
+        priceLabel: '6 500 ₽/сутки',
+        rating: '5.0 · 17 отзывов',
+        radius: 400,
+        coords: [54.9860, 73.3680]  // ← ул. Чапаева, 83
+      }
+    ];
+
+    /* ============================================================
+       3. ИНИЦИАЛИЗАЦИЯ КАРТЫ
+       ============================================================ */
+    const map = L.map('map', { zoomControl: false, worldCopyJump: true })
+      .setView([55.8, 63.0], 5);
+
+    L.control.zoom({ position: 'bottomleft' }).addTo(map);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      maxZoom: 19,
+      className: 'dark-tiles'
+    }).addTo(map);
+
+    // Тёмная тема через CSS-фильтр (без API-ключа)
+    const style = document.createElement('style');
+    style.textContent = `.dark-tiles { filter: invert(1) hue-rotate(200deg) brightness(0.92) contrast(0.88) saturate(0.35); }`;
+    document.head.appendChild(style);
+
+    /* ============================================================
+       4. МАРШРУТ (линия через основные точки)
+       ============================================================ */
+    const routeCoords = POINTS.map(p => p.coords);
+
+    L.polyline(routeCoords, {
+      color: '#38bdf8', weight: 9, opacity: 0.14, lineCap: 'round'
+    }).addTo(map);
+
+    L.polyline(routeCoords, {
+      color: '#38bdf8', weight: 3, opacity: 0.9,
+      dashArray: '10 16',
+      className: 'animated-route'
+    }).addTo(map);
+
+    const routeBounds = L.latLngBounds(routeCoords);
+
+    /* ============================================================
+       5. МАРКЕРЫ И ПОПАПЫ (общая фабрика)
+       ============================================================ */
+    const markers = {};
+
+    function createIcon(point) {
+      return L.divIcon({
+        className: 'custom-marker',
+        html: `<div class="marker-pin" style="--pin:${point.color}"><span>${point.icon}</span></div>`,
+        iconSize: [42, 42],
+        iconAnchor: [21, 42],
+        popupAnchor: [0, -44]
+      });
+    }
+
+    function popupHTML(point) {
+      const taxiBlock = point.taxi
+        ? `<div style="margin-top:8px;padding:6px 10px;border-radius:8px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35);color:#fbbf24;font-size:11px;font-weight:700;">🚕 До КПП добираемся на такси · ~35 мин · 700–1100 ₽</div>`
+        : '';
+      return `
+        <div class="popup">
+          <div class="popup-badge">${point.day} · ${point.time}</div>
+          <h4>${point.icon} ${point.title}</h4>
+          <p>${point.description}</p>
+          ${taxiBlock}
+        </div>`;
+    }
+
+    POINTS.forEach(point => {
+      const marker = L.marker(point.coords, { icon: createIcon(point), title: point.title })
+        .addTo(map)
+        .bindPopup(popupHTML(point), { maxWidth: 280 });
+      marker.on('click', () => setActive(point.id, false));
+      markers[point.id] = marker;
+    });
+
+    /* ============================================================
+       6. ВАРИАНТЫ ПРОЖИВАНИЯ: круги-радиусы + маркеры
+       ============================================================ */
+    const hotelMarkers = {};
+    const hotelCircles = {};
+
+    HOTELS.forEach(hotel => {
+      // Круг радиусом ~400 м вокруг квартиры
+      const circle = L.circle(hotel.coords, {
+        radius: hotel.radius,
+        color: hotel.color,
+        weight: 2,
+        opacity: 0.75,
+        fillColor: hotel.color,
+        fillOpacity: 0.12,
+        dashArray: '4 6'
+      }).addTo(map);
+      hotelCircles[hotel.id] = circle;
+
+      // Маркер квартиры
+      const marker = L.marker(hotel.coords, {
+        icon: createIcon(hotel),
+        title: hotel.name
+      }).addTo(map);
+
+      // Попап с ценой
+      marker.bindPopup(`
+        <div class="popup">
+          <div class="popup-badge">🏠 Проживание</div>
+          <h4>${hotel.icon} ${hotel.name}</h4>
+          <p>${hotel.address}<br>⭐ ${hotel.rating}</p>
+          <div class="price-line">💰 ${hotel.priceLabel}</div>
+        </div>
+      `, { maxWidth: 260 });
+
+      marker.on('click', () => setActiveHotel(hotel.id));
+      hotelMarkers[hotel.id] = marker;
+    });
+
+    /* ============================================================
+       7. РЕНДЕР САЙДБАРА: карточки отелей + таймлайн
+       ============================================================ */
+
+    // --- Карточки отелей ---
+    const hotelCardsEl = document.getElementById('hotelCards');
+    HOTELS.forEach(hotel => {
+      const card = document.createElement('article');
+      card.className = 'hotel-card';
+      card.dataset.id = hotel.id;
+      card.style.setProperty('--hotel-color', hotel.color);
+      card.innerHTML = `
+        <div class="hotel-icon">${hotel.icon}</div>
+        <div class="hotel-body">
+          <div class="hotel-name">${hotel.name}</div>
+          <div class="hotel-addr">${hotel.address}</div>
+          <div class="hotel-meta">
+            <span class="hotel-tag price">💰 ${hotel.priceLabel}</span>
+            <span class="hotel-tag">⭐ ${hotel.rating.split(' ')[0]}</span>
+          </div>
+        </div>`;
+      card.addEventListener('click', () => focusHotel(hotel.id));
+      hotelCardsEl.appendChild(card);
+    });
+
+    // --- Легенда цен ---
+    const legendRowsEl = document.getElementById('legendRows');
+    HOTELS.forEach(hotel => {
+      const row = document.createElement('div');
+      row.className = 'legend-row';
+      row.innerHTML = `
+        <div class="legend-dot" style="background:${hotel.color}"></div>
+        <div class="legend-label">${hotel.name}</div>
+        <div class="legend-price">${hotel.priceLabel.replace('/сутки','')}</div>`;
+      row.style.cursor = 'pointer';
+      row.addEventListener('click', () => focusHotel(hotel.id));
+      legendRowsEl.appendChild(row);
+    });
+
+    // --- Таймлайн ---
+    const timelineEl = document.getElementById('timeline');
+    let lastDay = null;
+
+    POINTS.forEach(point => {
+      if (point.day !== lastDay) {
+        const label = document.createElement('div');
+        label.className = 'day-label';
+        label.textContent = point.day;
+        timelineEl.appendChild(label);
+        lastDay = point.day;
+      }
+
+      const card = document.createElement('article');
+      card.className = 'tl-card';
+      card.dataset.id = point.id;
+      card.style.setProperty('--node', point.color);
+
+      const taxiBadge = point.taxy
+        ? ''
+        : (point.taxi
+          ? `<div class="taxi-badge">🚕 До КПП — такси · ~35 мин · 700–1100 ₽</div>`
+          : '');
+
+      card.innerHTML = `
+        <div class="tl-icon">${point.icon}</div>
+        <div class="tl-body">
+          <div class="tl-meta">
+            <span class="tl-date">${point.day}</span>
+            <span class="tl-time">${point.time}</span>
+          </div>
+          <h3>${point.title}</h3>
+          <p>${point.description}</p>
+          ${taxiBadge}
+        </div>`;
+
+      card.addEventListener('click', () => focusPoint(point.id));
+      timelineEl.appendChild(card);
+    });
+
+    /* ============================================================
+       8. ИНТЕРАКТИВ
+       ============================================================ */
+
+    // Подлёт к точке маршрута
+    function focusPoint(id) {
+      const point = POINTS.find(p => p.id === id);
+      const marker = markers[id];
+      if (!point || !marker) return;
+
+      setActive(id, true);
+      clearActiveHotel();
+
+      map.flyTo(point.coords, point.zoom, { duration: 1.4, easeLinearity: 0.2 });
+      setTimeout(() => marker.openPopup(), 1500);
+    }
+
+    // Подлёт к варианту жилья
+    function focusHotel(id) {
+      const hotel = HOTELS.find(h => h.id === id);
+      const marker = hotelMarkers[id];
+      if (!hotel || !marker) return;
+
+      setActiveHotel(id);
+      clearActivePoint();
+
+      map.flyTo(hotel.coords, 15, { duration: 1.4, easeLinearity: 0.2 });
+      setTimeout(() => marker.openPopup(), 1500);
+    }
+
+    function setActive(id, scrollCard) {
+      document.querySelectorAll('.tl-card').forEach(card => {
+        card.classList.toggle('active', card.dataset.id === id);
+      });
+      if (scrollCard) {
+        const activeCard = document.querySelector(`.tl-card[data-id="${id}"]`);
+        if (activeCard) activeCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      Object.entries(markers).forEach(([markerId, marker]) => {
+        const pin = marker.getElement()?.querySelector('.marker-pin');
+        if (pin) pin.classList.toggle('pulse', markerId === id);
+      });
+    }
+
+    function setActiveHotel(id) {
+      // Подсветка карточки отеля
+      document.querySelectorAll('.hotel-card').forEach(card => {
+        card.classList.toggle('active', card.dataset.id === id);
+      });
+      // Увеличение круга выбранного отеля, затемнение остальных
+      HOTELS.forEach(h => {
+        const circle = hotelCircles[h.id];
+        const marker = hotelMarkers[h.id];
+        const isActive = h.id === id;
+        circle.setStyle({
+          weight: isActive ? 3 : 1.5,
+          opacity: isActive ? 1 : 0.35,
+          fillOpacity: isActive ? 0.22 : 0.06
+        });
+        const pin = marker.getElement()?.querySelector('.marker-pin');
+        if (pin) pin.classList.toggle('pulse', isActive);
+      });
+    }
+
+    function clearActivePoint() {
+      document.querySelectorAll('.tl-card').forEach(c => c.classList.remove('active'));
+      Object.values(markers).forEach(m => {
+        const pin = m.getElement()?.querySelector('.marker-pin');
+        if (pin) pin.classList.remove('pulse');
+      });
+    }
+
+    function clearActiveHotel() {
+      document.querySelectorAll('.hotel-card').forEach(c => c.classList.remove('active'));
+      HOTELS.forEach(h => {
+        const circle = hotelCircles[h.id];
+        circle.setStyle({ weight: 2, opacity: 0.75, fillOpacity: 0.12 });
+        const pin = hotelMarkers[h.id].getElement()?.querySelector('.marker-pin');
+        if (pin) pin.classList.remove('pulse');
+      });
+    }
+
+    // Кнопка "Весь маршрут"
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      map.flyToBounds(routeBounds, { padding: [70, 70], duration: 1.3 });
+      map.once('moveend', () => map.closePopup());
+      clearActivePoint();
+      clearActiveHotel();
+    });
+
+    /* ============================================================
+       9. СТАРТ
+       ============================================================ */
+    map.fitBounds(routeBounds, { padding: [70, 70] });
+    window.addEventListener('load', () => map.invalidateSize());
+  </script>
+</body>
+</html>
