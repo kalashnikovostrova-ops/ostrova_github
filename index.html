@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Маршрут на Присягу: Ижевск → Омск</title>
 
-  <!-- ============ БИБЛИОТЕКИ (CDN) ============ -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -27,6 +26,7 @@
       --amber:     #fbbf24;
       --red:       #f87171;
       --violet:    #a78bfa;
+      --pink:      #f472b6;
       --radius:    16px;
       --sidebar-w: 34%;
     }
@@ -42,7 +42,6 @@
       overflow: hidden;
     }
 
-    /* ============ САЙДБАР ============ */
     aside {
       width: var(--sidebar-w);
       min-width: 340px;
@@ -69,7 +68,70 @@
       color: var(--accent); white-space: nowrap;
     }
 
-    /* --- Секция вариантов жилья --- */
+    /* === БЛОК БИЛЕТОВ === */
+    .tickets-block {
+      background: linear-gradient(135deg, rgba(251, 191, 36, .08), rgba(244, 114, 182, .08));
+      border: 1px solid rgba(251, 191, 36, .25);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .tickets-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--amber);
+    }
+
+    .ticket-card {
+      background: rgba(0,0,0,.25);
+      border: 1px solid rgba(251, 191, 36, .2);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .ticket-card:last-of-type { margin-bottom: 0; }
+
+    .ticket-route {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .ticket-route .arrow { color: var(--amber); }
+
+    .ticket-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .ticket-meta b { color: var(--text); font-weight: 700; }
+
+    .ticket-seats {
+      font-size: 11px;
+      color: var(--muted);
+      padding-top: 6px;
+      border-top: 1px dashed rgba(255,255,255,.08);
+      margin-top: 6px;
+    }
+    .ticket-seats span {
+      display: inline-block;
+      background: rgba(255,255,255,.05);
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin: 2px 2px 0 0;
+      font-size: 10.5px;
+    }
+
     .section-title {
       display: flex;
       align-items: center;
@@ -88,6 +150,78 @@
       background: var(--border);
     }
 
+    /* === БЛОК БЮДЖЕТА === */
+    .budget-block {
+      background: linear-gradient(135deg, rgba(74, 222, 128, .08), rgba(56, 189, 248, .08));
+      border: 1px solid rgba(74, 222, 128, .25);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .budget-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--green);
+    }
+
+    .budget-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, .08);
+      font-size: 12.5px;
+    }
+    .budget-row:last-of-type { border-bottom: none; }
+
+    .budget-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+
+    .budget-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      background: rgba(255, 255, 255, .05);
+    }
+
+    .budget-price {
+      font-weight: 800;
+      color: var(--green);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .budget-total {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 2px solid rgba(74, 222, 128, .3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .budget-total-label { color: var(--muted); }
+    .budget-total-price {
+      font-size: 18px;
+      color: var(--green);
+      text-shadow: 0 0 20px rgba(74, 222, 128, .4);
+    }
+
+    /* === КАРТОЧКИ ЖИЛЬЯ === */
     .hotel-cards { display: flex; flex-direction: column; gap: 10px; }
 
     .hotel-card {
@@ -123,10 +257,7 @@
     .hotel-body { flex: 1; min-width: 0; }
     .hotel-name { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
     .hotel-addr { font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
-    .hotel-meta {
-      display: flex; gap: 6px; flex-wrap: wrap;
-      font-size: 11px;
-    }
+    .hotel-meta { display: flex; gap: 6px; flex-wrap: wrap; font-size: 11px; }
     .hotel-tag {
       padding: 2px 8px;
       border-radius: 999px;
@@ -139,13 +270,113 @@
       color: var(--text);
     }
 
-    /* --- Таймлайн --- */
+    /* === ДОСТОПРИМЕЧАТЕЛЬНОСТИ === */
+    .attractions-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .attraction-card {
+      display: flex;
+      gap: 10px;
+      padding: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all .18s ease;
+    }
+
+    .attraction-card:hover {
+      background: var(--card-2);
+      border-color: var(--pink);
+      transform: translateX(4px);
+    }
+
+    .attraction-card.active {
+      background: rgba(244, 114, 182, .08);
+      border-color: var(--pink);
+      box-shadow: 0 0 0 1px var(--pink);
+    }
+
+    .attraction-icon {
+      flex: 0 0 auto;
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      background: rgba(244, 114, 182, .12);
+    }
+
+    .attraction-body { flex: 1; min-width: 0; }
+    .attraction-name { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+    .attraction-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+    /* === ЧЕК-ЛИСТ === */
+    .checklist-block {
+      background: linear-gradient(135deg, rgba(248, 113, 113, .08), rgba(251, 191, 36, .08));
+      border: 1px solid rgba(248, 113, 113, .25);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .checklist-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--red);
+    }
+
+    .checklist-group {
+      margin-bottom: 12px;
+    }
+    .checklist-group:last-child { margin-bottom: 0; }
+
+    .checklist-group-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 8px;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 0;
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .checklist-item::before {
+      content: '☐';
+      color: var(--red);
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+
+    .checklist-item.important {
+      background: rgba(248, 113, 113, .08);
+      padding: 8px;
+      border-radius: 8px;
+      border-left: 3px solid var(--red);
+    }
+
+    /* === ТАЙМЛАЙН === */
     .timeline { position: relative; padding-left: 18px; }
     .timeline::before {
       content: '';
       position: absolute; left: 0; top: 8px; bottom: 8px;
       width: 2px; border-radius: 2px;
-      background: linear-gradient(180deg, var(--accent), var(--green), var(--red));
+      background: linear-gradient(180deg, var(--accent), var(--green), var(--amber), var(--red));
       opacity: .45;
     }
 
@@ -206,7 +437,6 @@
     .tl-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
     .tl-card p  { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
 
-    /* Бейдж "Такси" внутри карточки */
     .taxi-badge {
       display: inline-flex;
       align-items: center;
@@ -230,7 +460,6 @@
       padding-top: 14px;
     }
 
-    /* ============ КАРТА ============ */
     main { flex: 1; position: relative; height: 100vh; }
     #map { height: 100%; width: 100%; background: var(--bg); }
 
@@ -265,7 +494,6 @@
     }
     .map-reset:hover { background: rgba(56, 189, 248, .18); transform: translateY(-2px); }
 
-    /* ============ ЛЕГЕНДА ЦЕН (правый верхний угол) ============ */
     .legend {
       position: absolute;
       top: 100px; right: 16px;
@@ -317,7 +545,6 @@
       line-height: 1.5;
     }
 
-    /* ============ МАРКЕРЫ ============ */
     .custom-marker { background: transparent; border: none; }
 
     .marker-pin {
@@ -341,15 +568,28 @@
       100% { box-shadow: 0 0 0 22px rgba(56, 189, 248, 0), 0 6px 16px rgba(0,0,0,.5); }
     }
 
-    /* ============ АНИМАЦИЯ МАРШРУТА ============ */
+    .star-marker {
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      filter: drop-shadow(0 4px 12px rgba(244, 114, 182, .6));
+      transition: transform .2s ease;
+    }
+    .star-marker:hover { transform: scale(1.2); }
+    .star-marker.pulse { animation: starPulse 2s ease-in-out infinite; }
+
+    @keyframes starPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+
     .animated-route { animation: dashmove 14s linear infinite; }
     @keyframes dashmove { to { stroke-dashoffset: -260; } }
 
     @media (prefers-reduced-motion: reduce) {
-      .animated-route, .marker-pin.pulse { animation: none; }
+      .animated-route, .marker-pin.pulse, .star-marker.pulse { animation: none; }
     }
 
-    /* ============ ПОПАПЫ ============ */
     .leaflet-popup-content-wrapper {
       background: #0b1220;
       color: var(--text);
@@ -406,7 +646,6 @@
 
 <body>
 
-  <!-- ================= САЙДБАР ================= -->
   <aside>
     <div class="side-head">
       <h1>🪖 Таймлайн поездки</h1>
@@ -415,14 +654,170 @@
 
     <div class="chips">
       <span class="chip">👥 3 человека</span>
-      <span class="chip">📅 17–20 декабря</span>
+      <span class="chip">📅 17–22 декабря</span>
       <span class="chip">🚂 Туда: 082И</span>
-      <span class="chip">🚂 Обратно: 081И</span>
+      <span class="chip">🚂 Обратно: 115И</span>
+    </div>
+
+    <!-- БЛОК БИЛЕТОВ -->
+    <div class="section-title">🎫 Билеты (куплены)</div>
+    <div class="tickets-block">
+      <div class="tickets-title">🚂 Поезда</div>
+      
+      <div class="ticket-card">
+        <div class="ticket-route">
+          <span>Агрыз</span>
+          <span class="arrow">→</span>
+          <span>Омск</span>
+        </div>
+        <div class="ticket-meta">
+          <span><b>17 дек, 09:52</b> → <b>18 дек, 10:06</b></span>
+          <span>082ИА</span>
+        </div>
+        <div class="ticket-seats">
+          <span>Вагон 12</span>
+          <span>М17 нижнее</span>
+          <span>М19 нижнее</span>
+          <span>М20 верхнее</span>
+        </div>
+      </div>
+
+      <div class="ticket-card">
+        <div class="ticket-route">
+          <span>Омск</span>
+          <span class="arrow">→</span>
+          <span>Агрыз</span>
+        </div>
+        <div class="ticket-meta">
+          <span><b>21 дек, 05:54</b> → <b>22 дек, 00:56</b></span>
+          <span>115ИЦ</span>
+        </div>
+        <div class="ticket-seats">
+          <span>Вагон 19</span>
+          <span>М30 верхнее</span>
+          <span>М31 нижнее</span>
+          <span>М32 верхнее</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- БЛОК БЮДЖЕТА -->
+    <div class="section-title">💰 Бюджет поездки</div>
+    <div class="budget-block">
+      <div class="budget-title">📊 Расходы на троих</div>
+      
+      <div class="budget-row">
+        <div class="budget-label">
+          <div class="budget-icon">🚕</div>
+          <span>Ижевск → Агрыз (такси)</span>
+        </div>
+        <div class="budget-price">1 200 ₽</div>
+      </div>
+
+      <div class="budget-row">
+        <div class="budget-label">
+          <div class="budget-icon">🚂</div>
+          <span>Агрыз → Омск (082И, купе)</span>
+        </div>
+        <div class="budget-price">13 500 ₽</div>
+      </div>
+
+      <div class="budget-row">
+        <div class="budget-label">
+          <div class="budget-icon">🏠</div>
+          <span>Проживание (3 ночи)</span>
+        </div>
+        <div class="budget-price">12 000 ₽</div>
+      </div>
+
+      <div class="budget-row">
+        <div class="budget-label">
+          <div class="budget-icon">🚕</div>
+          <span>Такси по Омску</span>
+        </div>
+        <div class="budget-price">4 500 ₽</div>
+      </div>
+
+      <div class="budget-row">
+        <div class="budget-label">
+          <div class="budget-icon">🚂</div>
+          <span>Омск → Агрыз (115И, купе)</span>
+        </div>
+        <div class="budget-price">13 500 ₽</div>
+      </div>
+
+      <div class="budget-row">
+        <div class="budget-label">
+          <div class="budget-icon">🚕</div>
+          <span>Агрыз → Ижевск (такси)</span>
+        </div>
+        <div class="budget-price">1 200 ₽</div>
+      </div>
+
+      <div class="budget-row">
+        <div class="budget-label">
+          <div class="budget-icon">🍽️</div>
+          <span>Питание (4 дня)</span>
+        </div>
+        <div class="budget-price">10 000 ₽</div>
+      </div>
+
+      <div class="budget-total">
+        <span class="budget-total-label">Итого:</span>
+        <span class="budget-total-price">~55 900 ₽</span>
+      </div>
+    </div>
+
+    <!-- ЧЕК-ЛИСТ -->
+    <div class="section-title">✅ Чек-лист дел</div>
+    <div class="checklist-block">
+      <div class="checklist-title">📋 Что не забыть</div>
+
+      <div class="checklist-group">
+        <div class="checklist-group-title">🔴 За 3-5 дней до поездки</div>
+        <div class="checklist-item important">Позвонить дежурному в/ч 64712: 8 (3812) 92-68-73 — уточнить время присяги и порядок оформления пропусков</div>
+        <div class="checklist-item">Забронировать квартиру (Заозёрная, 4 / Красный Путь, 82А)</div>
+        <div class="checklist-item">Скачать и сохранить билеты в телефон</div>
+        <div class="checklist-item">Установить 2ГИС и Яндекс.Карты на телефон</div>
+        <div class="checklist-item">Купить гостинцы брату (фрукты, сладости, средства гигиены)</div>
+      </div>
+
+      <div class="checklist-group">
+        <div class="checklist-group-title">🟡 В день отъезда (17 дек)</div>
+        <div class="checklist-item">Паспорта всех троих (оригиналы!)</div>
+        <div class="checklist-item">Билеты на поезд (распечатать или в телефоне)</div>
+        <div class="checklist-item">Тёплые вещи (декабрь в Омске = мороз -15…-25°C)</div>
+        <div class="checklist-item">Термос, бутерброды (в поезде 24 часа)</div>
+        <div class="checklist-item">Powerbank, зарядки</div>
+        <div class="checklist-item">Фотоаппарат / камера телефона заряжена</div>
+      </div>
+
+      <div class="checklist-group">
+        <div class="checklist-group-title">🟢 Перед присягой (19 дек)</div>
+        <div class="checklist-item important">Встать в 07:00, выехать в 07:30 на такси в пос. Светлый</div>
+        <div class="checklist-item">Быть на КПП к 08:00–08:30 (оформление пропусков)</div>
+        <div class="checklist-item">Паспорта у всех троих (без них не пропустят!)</div>
+        <div class="checklist-item">Гостинцы брату — в прозрачных пакетах</div>
+        <div class="checklist-item">Запрещено проносить: алкоголь, колюще-режущие предметы</div>
+      </div>
+
+      <div class="checklist-group">
+        <div class="checklist-group-title">🔴 ВНИМАНИЕ: Ранний отъезд (21 дек)</div>
+        <div class="checklist-item important">Поезд уходит в 05:54 утра! Нужно быть на вокзале к 05:00</div>
+        <div class="checklist-item important">Выезд из квартиры в 04:30 утра</div>
+        <div class="checklist-item">Заказать такси заранее на 04:15–04:20</div>
+        <div class="checklist-item">Вещи собрать с вечера 20-го</div>
+        <div class="checklist-item">Позвонить брату и попрощаться ДО 23:00 (20 дек)</div>
+      </div>
     </div>
 
     <!-- СЕКЦИЯ: Варианты проживания -->
     <div class="section-title">🏠 Варианты проживания</div>
     <div class="hotel-cards" id="hotelCards"></div>
+
+    <!-- СЕКЦИЯ: Достопримечательности -->
+    <div class="section-title">⭐ Что посетить 18 декабря</div>
+    <div class="attractions-grid" id="attractionsGrid"></div>
 
     <!-- СЕКЦИЯ: Таймлайн -->
     <div class="section-title">📅 Маршрут по дням</div>
@@ -430,27 +825,28 @@
 
     <div class="side-foot">
       💡 Кликните по карточке — карта плавно перелетит к нужной точке.
-      Радиусы вокруг квартир показывают зону покрытия (~400 м).
-      До в/ч 64712 в пос. Светлый добираемся <b>на такси</b>.
+      ⭐ Звёздочки — достопримечательности для вечерней прогулки 18 декабря.
+      🚕 До в/ч 64712 добираемся на такси.
+      ⚠️ 21 декабря отъезд в 05:54 — очень рано!
     </div>
   </aside>
 
-  <!-- ================= КАРТА ================= -->
   <main>
     <header class="map-header">
       <h2>Маршрут на Присягу: <span>Ижевск → Омск</span></h2>
-      <div class="sub">17–20 декабря · до в/ч 64712 — на такси 🚕</div>
+      <div class="sub">17–22 декабря · до в/ч 64712 — на такси 🚕 · отъезд 21-го в 05:54</div>
     </header>
 
     <div id="map"></div>
 
-    <!-- ЛЕГЕНДА ЦЕН -->
     <div class="legend">
       <div class="legend-title">💰 Варианты жилья / сутки</div>
       <div id="legendRows"></div>
       <div class="legend-note">
-        ⭕ Круги на карте — радиус ~400 м вокруг каждой квартиры.<br>
-        🚕 До в/ч 64712 (пос. Светлый) — только такси (~35 мин, 700–1100 ₽).
+        ⭕ Круги — радиус ~400 м вокруг квартир.<br>
+        ⭐ Звёзды — достопримечательности.<br>
+        🚕 До в/ч — такси (~35 мин, 700–1100 ₽).<br>
+        ⚠️ 21 дек отъезд в 05:54!
       </div>
     </div>
 
@@ -458,23 +854,20 @@
   </main>
 
   <script>
-    /* ============================================================
-       1. КООРДИНАТЫ ТОЧЕК МАРШРУТА
-       ============================================================ */
     const POINTS = [
       {
         id: 'start',
-        day: '17 декабря', time: 'рано утром',
-        title: 'Выезд из Ижевска',
-        description: 'Старт группы из 3 человек. Переезд до ж/д станции Агрыз (такси/автобус/электричка).',
+        day: '17 декабря', time: '09:52',
+        title: 'Выезд из Ижевска → Агрыз',
+        description: 'Переезд до ж/д станции Агрыз. Посадка на поезд 082И в 09:52.',
         icon: '🚩', color: '#38bdf8', zoom: 12,
         coords: [56.8527, 53.2115]
       },
       {
         id: 'agryz',
         day: '17 декабря', time: '09:52',
-        title: 'Посадка на поезд 082И',
-        description: 'Ж/д станция Агрыз. Отправление поезда 082И в 09:52. В пути ~24 часа.',
+        title: 'Поезд 082И → Омск',
+        description: 'Отправление из Агрыза в 09:52. Прибытие в Омск 18 дек в 10:06. В пути ~24 часа.',
         icon: '🚂', color: '#fbbf24', zoom: 13,
         coords: [56.5240, 52.9950]
       },
@@ -482,7 +875,7 @@
         id: 'omsk-arrival',
         day: '18 декабря', time: '10:06',
         title: 'Прибытие в Омск',
-        description: 'Ж/Д Вокзал Омск-Пассажирский. Прибытие поезда 082И в 10:06. Такси до выбранной квартиры.',
+        description: 'Ж/Д Вокзал Омск-Пассажирский. Такси до квартиры. Заселение, прогулка по городу.',
         icon: '🚉', color: '#4ade80', zoom: 14,
         coords: [54.9908, 73.3565]
       },
@@ -490,70 +883,105 @@
         id: 'svetly',
         day: '19 декабря', time: 'утро',
         title: 'ПРИСЯГА · в/ч 64712',
-        description: 'Ранний выезд на такси из квартиры в пос. Светлый. Присяга в 242-м учебном центре ВДВ.',
+        description: 'Ранний выезд на такси в пос. Светлый. Присяга в 242-м учебном центре ВДВ.',
         icon: '🪖', color: '#4ade80', zoom: 14,
         coords: [54.8600, 73.2900],
-        taxi: true   // пометка "добираемся на такси"
+        taxi: true
       },
       {
         id: 'omsk-departure',
-        day: '20 декабря', time: '14:38',
+        day: '21 декабря', time: '05:54',
         title: 'Отправление домой',
-        description: 'Прощание с братом. Такси на ж/д вокзал. Посадка на поезд 081И в 14:38.',
+        description: 'Очень ранний выезд! Такси на вокзал к 05:00. Поезд 115И в 05:54.',
         icon: '🏁', color: '#f87171', zoom: 14,
         coords: [54.9926, 73.3520]
       }
     ];
 
-    /* ============================================================
-       2. ВАРИАНТЫ ПРОЖИВАНИЯ (3 квартиры с радиусами и ценами)
-       ------------------------------------------------------------
-       Координаты приблизительные — уточните по карте.
-       radius — радиус круга в метрах (показывает "зону").
-       pricePerNight — цена за сутки.
-       ============================================================ */
     const HOTELS = [
       {
         id: 'hotel-zaozernaya',
         name: 'Заозёрная, 4',
         address: 'Левый берег · 2 этаж · бесконтактный заезд',
         icon: '🏠',
-        color: '#4ade80',           // зелёный — бюджетный
+        color: '#4ade80',
         pricePerNight: 3990,
         priceLabel: '3 990 ₽/сутки',
         rating: '4.8 · 218 отзывов',
         radius: 400,
-        coords: [54.9590, 73.3150]  // ← ул. Заозёрная, 4
+        coords: [54.9590, 73.3150]
       },
       {
         id: 'hotel-krasniy-put',
         name: 'Красный Путь, 82А',
         address: 'Центр · 78 м² · камин · 2 спальни',
         icon: '🏡',
-        color: '#38bdf8',           // синий — средний
+        color: '#38bdf8',
         pricePerNight: 6100,
         priceLabel: '6 100 ₽/сутки',
         rating: '4.9 · 328 отзывов',
         radius: 400,
-        coords: [54.9780, 73.3780]  // ← ул. Красный Путь, 82А
+        coords: [54.9780, 73.3780]
       },
       {
         id: 'hotel-chapaeva',
         name: 'Чапаева, 83',
         address: 'Центр · евроремонт · парковка',
         icon: '🏨',
-        color: '#a78bfa',           // фиолетовый — премиум
+        color: '#a78bfa',
         pricePerNight: 6500,
         priceLabel: '6 500 ₽/сутки',
         rating: '5.0 · 17 отзывов',
         radius: 400,
-        coords: [54.9860, 73.3680]  // ← ул. Чапаева, 83
+        coords: [54.9860, 73.3680]
       }
     ];
 
-    /* ============================================================
-       3. ИНИЦИАЛИЗАЦИЯ КАРТЫ
-       ============================================================ */
+    const ATTRACTIONS = [
+      {
+        id: 'attr-omsk-fortress',
+        name: 'Омская крепость',
+        description: 'Исторический музей-заповедник. Место основания Омска (1716).',
+        icon: '🏛️',
+        coords: [54.9886, 73.3685]
+      },
+      {
+        id: 'attr-lyubinsky',
+        name: 'Любинский проспект',
+        description: 'Главная пешеходная улица Омска. Кафе, магазины, атмосфера.',
+        icon: '🚶',
+        coords: [54.9870, 73.3670]
+      },
+      {
+        id: 'attr-embankment',
+        name: 'Набережная Иртыша',
+        description: 'Вечерний вид на реку, подсветка мостов.',
+        icon: '🌊',
+        coords: [54.9920, 73.3600]
+      },
+      {
+        id: 'attr-cathedral',
+        name: 'Успенский собор',
+        description: 'Кафедральный собор, красивая архитектура.',
+        icon: '⛪',
+        coords: [54.9890, 73.3700]
+      },
+      {
+        id: 'attr-library',
+        name: 'Библиотека Пушкина',
+        description: 'Историческое здание, красивая подсветка вечером.',
+        icon: '📚',
+        coords: [54.9850, 73.3650]
+      },
+      {
+        id: 'attr-drama-theater',
+        name: 'Театр драмы',
+        description: 'Классическая архитектура, площадь перед театром.',
+        icon: '🎭',
+        coords: [54.9865, 73.3640]
+      }
+    ];
+
     const map = L.map('map', { zoomControl: false, worldCopyJump: true })
       .setView([55.8, 63.0], 5);
 
@@ -565,14 +993,10 @@
       className: 'dark-tiles'
     }).addTo(map);
 
-    // Тёмная тема через CSS-фильтр (без API-ключа)
     const style = document.createElement('style');
     style.textContent = `.dark-tiles { filter: invert(1) hue-rotate(200deg) brightness(0.92) contrast(0.88) saturate(0.35); }`;
     document.head.appendChild(style);
 
-    /* ============================================================
-       4. МАРШРУТ (линия через основные точки)
-       ============================================================ */
     const routeCoords = POINTS.map(p => p.coords);
 
     L.polyline(routeCoords, {
@@ -587,9 +1011,6 @@
 
     const routeBounds = L.latLngBounds(routeCoords);
 
-    /* ============================================================
-       5. МАРКЕРЫ И ПОПАПЫ (общая фабрика)
-       ============================================================ */
     const markers = {};
 
     function createIcon(point) {
@@ -599,6 +1020,16 @@
         iconSize: [42, 42],
         iconAnchor: [21, 42],
         popupAnchor: [0, -44]
+      });
+    }
+
+    function createStarIcon(attraction) {
+      return L.divIcon({
+        className: 'custom-marker',
+        html: `<div class="star-marker">⭐</div>`,
+        iconSize: [36, 36],
+        iconAnchor: [18, 18],
+        popupAnchor: [0, -20]
       });
     }
 
@@ -623,14 +1054,31 @@
       markers[point.id] = marker;
     });
 
-    /* ============================================================
-       6. ВАРИАНТЫ ПРОЖИВАНИЯ: круги-радиусы + маркеры
-       ============================================================ */
+    const attractionMarkers = {};
+
+    ATTRACTIONS.forEach(attraction => {
+      const marker = L.marker(attraction.coords, {
+        icon: createStarIcon(attraction),
+        title: attraction.name
+      }).addTo(map);
+
+      marker.bindPopup(`
+        <div class="popup">
+          <div class="popup-badge">⭐ Достопримечательность</div>
+          <h4>${attraction.icon} ${attraction.name}</h4>
+          <p>${attraction.description}</p>
+          <div style="margin-top:8px;font-size:11px;color:var(--muted);">📅 Прогулка вечером 18 декабря</div>
+        </div>
+      `, { maxWidth: 260 });
+
+      marker.on('click', () => setActiveAttraction(attraction.id));
+      attractionMarkers[attraction.id] = marker;
+    });
+
     const hotelMarkers = {};
     const hotelCircles = {};
 
     HOTELS.forEach(hotel => {
-      // Круг радиусом ~400 м вокруг квартиры
       const circle = L.circle(hotel.coords, {
         radius: hotel.radius,
         color: hotel.color,
@@ -642,13 +1090,11 @@
       }).addTo(map);
       hotelCircles[hotel.id] = circle;
 
-      // Маркер квартиры
       const marker = L.marker(hotel.coords, {
         icon: createIcon(hotel),
         title: hotel.name
       }).addTo(map);
 
-      // Попап с ценой
       marker.bindPopup(`
         <div class="popup">
           <div class="popup-badge">🏠 Проживание</div>
@@ -662,11 +1108,6 @@
       hotelMarkers[hotel.id] = marker;
     });
 
-    /* ============================================================
-       7. РЕНДЕР САЙДБАРА: карточки отелей + таймлайн
-       ============================================================ */
-
-    // --- Карточки отелей ---
     const hotelCardsEl = document.getElementById('hotelCards');
     HOTELS.forEach(hotel => {
       const card = document.createElement('article');
@@ -687,7 +1128,6 @@
       hotelCardsEl.appendChild(card);
     });
 
-    // --- Легенда цен ---
     const legendRowsEl = document.getElementById('legendRows');
     HOTELS.forEach(hotel => {
       const row = document.createElement('div');
@@ -701,7 +1141,21 @@
       legendRowsEl.appendChild(row);
     });
 
-    // --- Таймлайн ---
+    const attractionsGridEl = document.getElementById('attractionsGrid');
+    ATTRACTIONS.forEach(attraction => {
+      const card = document.createElement('article');
+      card.className = 'attraction-card';
+      card.dataset.id = attraction.id;
+      card.innerHTML = `
+        <div class="attraction-icon">${attraction.icon}</div>
+        <div class="attraction-body">
+          <div class="attraction-name">${attraction.name}</div>
+          <div class="attraction-desc">${attraction.description}</div>
+        </div>`;
+      card.addEventListener('click', () => focusAttraction(attraction.id));
+      attractionsGridEl.appendChild(card);
+    });
+
     const timelineEl = document.getElementById('timeline');
     let lastDay = null;
 
@@ -719,11 +1173,9 @@
       card.dataset.id = point.id;
       card.style.setProperty('--node', point.color);
 
-      const taxiBadge = point.taxy
-        ? ''
-        : (point.taxi
-          ? `<div class="taxi-badge">🚕 До КПП — такси · ~35 мин · 700–1100 ₽</div>`
-          : '');
+      const taxiBadge = point.taxi
+        ? `<div class="taxi-badge">🚕 До КПП — такси · ~35 мин · 700–1100 ₽</div>`
+        : '';
 
       card.innerHTML = `
         <div class="tl-icon">${point.icon}</div>
@@ -741,11 +1193,6 @@
       timelineEl.appendChild(card);
     });
 
-    /* ============================================================
-       8. ИНТЕРАКТИВ
-       ============================================================ */
-
-    // Подлёт к точке маршрута
     function focusPoint(id) {
       const point = POINTS.find(p => p.id === id);
       const marker = markers[id];
@@ -753,12 +1200,12 @@
 
       setActive(id, true);
       clearActiveHotel();
+      clearActiveAttraction();
 
       map.flyTo(point.coords, point.zoom, { duration: 1.4, easeLinearity: 0.2 });
       setTimeout(() => marker.openPopup(), 1500);
     }
 
-    // Подлёт к варианту жилья
     function focusHotel(id) {
       const hotel = HOTELS.find(h => h.id === id);
       const marker = hotelMarkers[id];
@@ -766,8 +1213,22 @@
 
       setActiveHotel(id);
       clearActivePoint();
+      clearActiveAttraction();
 
       map.flyTo(hotel.coords, 15, { duration: 1.4, easeLinearity: 0.2 });
+      setTimeout(() => marker.openPopup(), 1500);
+    }
+
+    function focusAttraction(id) {
+      const attraction = ATTRACTIONS.find(a => a.id === id);
+      const marker = attractionMarkers[id];
+      if (!attraction || !marker) return;
+
+      setActiveAttraction(id);
+      clearActivePoint();
+      clearActiveHotel();
+
+      map.flyTo(attraction.coords, 16, { duration: 1.4, easeLinearity: 0.2 });
       setTimeout(() => marker.openPopup(), 1500);
     }
 
@@ -786,11 +1247,9 @@
     }
 
     function setActiveHotel(id) {
-      // Подсветка карточки отеля
       document.querySelectorAll('.hotel-card').forEach(card => {
         card.classList.toggle('active', card.dataset.id === id);
       });
-      // Увеличение круга выбранного отеля, затемнение остальных
       HOTELS.forEach(h => {
         const circle = hotelCircles[h.id];
         const marker = hotelMarkers[h.id];
@@ -802,6 +1261,16 @@
         });
         const pin = marker.getElement()?.querySelector('.marker-pin');
         if (pin) pin.classList.toggle('pulse', isActive);
+      });
+    }
+
+    function setActiveAttraction(id) {
+      document.querySelectorAll('.attraction-card').forEach(card => {
+        card.classList.toggle('active', card.dataset.id === id);
+      });
+      Object.entries(attractionMarkers).forEach(([markerId, marker]) => {
+        const star = marker.getElement()?.querySelector('.star-marker');
+        if (star) star.classList.toggle('pulse', markerId === id);
       });
     }
 
@@ -823,17 +1292,22 @@
       });
     }
 
-    // Кнопка "Весь маршрут"
+    function clearActiveAttraction() {
+      document.querySelectorAll('.attraction-card').forEach(c => c.classList.remove('active'));
+      Object.values(attractionMarkers).forEach(m => {
+        const star = m.getElement()?.querySelector('.star-marker');
+        if (star) star.classList.remove('pulse');
+      });
+    }
+
     document.getElementById('resetBtn').addEventListener('click', () => {
       map.flyToBounds(routeBounds, { padding: [70, 70], duration: 1.3 });
       map.once('moveend', () => map.closePopup());
       clearActivePoint();
       clearActiveHotel();
+      clearActiveAttraction();
     });
 
-    /* ============================================================
-       9. СТАРТ
-       ============================================================ */
     map.fitBounds(routeBounds, { padding: [70, 70] });
     window.addEventListener('load', () => map.invalidateSize());
   </script>
