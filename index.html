@@ -68,7 +68,6 @@
       color: var(--accent); white-space: nowrap;
     }
 
-    /* === БЛОК БИЛЕТОВ === */
     .tickets-block {
       background: linear-gradient(135deg, rgba(251, 191, 36, .08), rgba(244, 114, 182, .08));
       border: 1px solid rgba(251, 191, 36, .25);
@@ -150,7 +149,6 @@
       background: var(--border);
     }
 
-    /* === БЛОК БЮДЖЕТА === */
     .budget-block {
       background: linear-gradient(135deg, rgba(74, 222, 128, .08), rgba(56, 189, 248, .08));
       border: 1px solid rgba(74, 222, 128, .25);
@@ -221,7 +219,6 @@
       text-shadow: 0 0 20px rgba(74, 222, 128, .4);
     }
 
-    /* === КАРТОЧКИ ЖИЛЬЯ === */
     .hotel-cards { display: flex; flex-direction: column; gap: 10px; }
 
     .hotel-card {
@@ -270,7 +267,6 @@
       color: var(--text);
     }
 
-    /* === ДОСТОПРИМЕЧАТЕЛЬНОСТИ === */
     .attractions-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -313,7 +309,6 @@
     .attraction-name { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
     .attraction-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
 
-    /* === ЧЕК-ЛИСТ === */
     .checklist-block {
       background: linear-gradient(135deg, rgba(248, 113, 113, .08), rgba(251, 191, 36, .08));
       border: 1px solid rgba(248, 113, 113, .25);
@@ -332,9 +327,7 @@
       color: var(--red);
     }
 
-    .checklist-group {
-      margin-bottom: 12px;
-    }
+    .checklist-group { margin-bottom: 12px; }
     .checklist-group:last-child { margin-bottom: 0; }
 
     .checklist-group-title {
@@ -370,7 +363,6 @@
       border-left: 3px solid var(--red);
     }
 
-    /* === ТАЙМЛАЙН === */
     .timeline { position: relative; padding-left: 18px; }
     .timeline::before {
       content: '';
@@ -463,6 +455,7 @@
     main { flex: 1; position: relative; height: 100vh; }
     #map { height: 100%; width: 100%; background: var(--bg); }
 
+    /* ===== ШАПКА КАРТЫ ===== */
     .map-header {
       position: absolute;
       top: 16px; left: 50%; transform: translateX(-50%);
@@ -494,6 +487,7 @@
     }
     .map-reset:hover { background: rgba(56, 189, 248, .18); transform: translateY(-2px); }
 
+    /* ===== ЛЕГЕНДА ===== */
     .legend {
       position: absolute;
       top: 100px; right: 16px;
@@ -634,12 +628,81 @@
     }
     .leaflet-bar a:hover { background: var(--card-2) !important; }
 
+    /* ===== МОБИЛЬНАЯ АДАПТАЦИЯ ===== */
     @media (max-width: 900px) {
       body { flex-direction: column-reverse; }
-      main  { height: 52vh; flex: none; width: 100%; }
-      aside { width: 100%; min-width: 0; height: 48vh; }
-      .map-header h2 { font-size: 14px; white-space: normal; }
-      .legend { top: 90px; right: 8px; min-width: 180px; font-size: 11px; }
+      
+      /* Карта получает больше места */
+      main  { height: 62vh; flex: none; width: 100%; }
+      aside { width: 100%; min-width: 0; height: 38vh; padding: 16px 14px 20px; }
+      
+      /* Шапка карты — миниатюрная полоска сверху */
+      .map-header {
+        top: 8px;
+        padding: 6px 14px;
+        border-radius: 12px;
+        max-width: 95%;
+      }
+      .map-header h2 { 
+        font-size: 12px; 
+        white-space: normal;
+        line-height: 1.3;
+      }
+      .map-header .sub { 
+        display: none; /* подзаголовок скрываем — инфа есть в сайдбаре */
+      }
+      
+      /* Легенду на мобильных скрываем полностью */
+      .legend { display: none; }
+      
+      /* Кнопка "Весь маршрут" — компактнее */
+      .map-reset {
+        right: 8px;
+        bottom: 12px;
+        padding: 8px 12px;
+        font-size: 11px;
+      }
+      
+      /* Уменьшаем отступы в сайдбаре */
+      .side-head h1 { font-size: 17px; }
+      .side-head .sub { font-size: 12px; }
+      .chips { margin: 10px 0 16px; }
+      .chip { font-size: 11px; padding: 5px 10px; }
+      
+      .section-title { margin: 16px 0 10px; font-size: 12px; }
+      
+      .tickets-block,
+      .budget-block,
+      .checklist-block { padding: 12px; }
+      
+      .budget-row { font-size: 11.5px; padding: 6px 0; }
+      .budget-icon { width: 24px; height: 24px; font-size: 12px; }
+      .budget-total-price { font-size: 16px; }
+      
+      .tl-card { padding: 10px; gap: 10px; margin-bottom: 8px; }
+      .tl-icon { width: 36px; height: 36px; font-size: 17px; }
+      .tl-card h3 { font-size: 13px; }
+      .tl-card p { font-size: 11.5px; }
+      
+      .hotel-card { padding: 10px; gap: 10px; }
+      .hotel-icon { width: 32px; height: 32px; font-size: 16px; }
+      .hotel-name { font-size: 12px; }
+      .hotel-addr { font-size: 10.5px; }
+      
+      .attraction-card { padding: 8px; gap: 8px; }
+      .attraction-icon { width: 28px; height: 28px; font-size: 14px; }
+      .attraction-name { font-size: 11px; }
+      .attraction-desc { font-size: 10.5px; }
+      
+      .checklist-item { font-size: 11px; }
+      .checklist-group-title { font-size: 10px; }
+    }
+    
+    /* Очень маленькие экраны (iPhone SE и т.п.) */
+    @media (max-width: 400px) {
+      main { height: 58vh; }
+      aside { height: 42vh; }
+      .map-header h2 { font-size: 11px; }
     }
   </style>
 </head>
@@ -659,7 +722,6 @@
       <span class="chip">🚂 Обратно: 115И</span>
     </div>
 
-    <!-- БЛОК БИЛЕТОВ -->
     <div class="section-title">🎫 Билеты (куплены)</div>
     <div class="tickets-block">
       <div class="tickets-title">🚂 Поезда</div>
@@ -701,7 +763,6 @@
       </div>
     </div>
 
-    <!-- БЛОК БЮДЖЕТА -->
     <div class="section-title">💰 Бюджет поездки</div>
     <div class="budget-block">
       <div class="budget-title">📊 Расходы на троих</div>
@@ -768,7 +829,6 @@
       </div>
     </div>
 
-    <!-- ЧЕК-ЛИСТ -->
     <div class="section-title">✅ Чек-лист дел</div>
     <div class="checklist-block">
       <div class="checklist-title">📋 Что не забыть</div>
@@ -811,15 +871,12 @@
       </div>
     </div>
 
-    <!-- СЕКЦИЯ: Варианты проживания -->
     <div class="section-title">🏠 Варианты проживания</div>
     <div class="hotel-cards" id="hotelCards"></div>
 
-    <!-- СЕКЦИЯ: Достопримечательности -->
     <div class="section-title">⭐ Что посетить 18 декабря</div>
     <div class="attractions-grid" id="attractionsGrid"></div>
 
-    <!-- СЕКЦИЯ: Таймлайн -->
     <div class="section-title">📅 Маршрут по дням</div>
     <div class="timeline" id="timeline"></div>
 
@@ -833,8 +890,8 @@
 
   <main>
     <header class="map-header">
-      <h2>Маршрут на Присягу: <span>Ижевск → Омск</span></h2>
-      <div class="sub">17–22 декабря · до в/ч 64712 — на такси 🚕 · отъезд 21-го в 05:54</div>
+      <h2>Маршрут: <span>Ижевск → Омск</span> · 17–22 дек</h2>
+      <div class="sub">до в/ч 64712 — на такси 🚕 · отъезд 21-го в 05:54</div>
     </header>
 
     <div id="map"></div>
